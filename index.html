@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>FitMind AI - Your Intelligent Fitness Companion</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6C63FF;
+            --primary-dark: #5B52E5;
+            --primary-light: #8B85FF;
+            --secondary: #FF6584;
+            --success: #2ECC71;
+            --warning: #FFB347;
+            --danger: #E74C3C;
+            --dark: #2C3E50;
+            --light: #F8F9FA;
+            --gray: #95A5A6;
+            --dark-bg: #121212;
+            --card-bg-light: #FFFFFF;
+            --card-bg-dark: #1E1E1E;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-mode {
+            background: linear-gradient(135deg, #1e1e2f 0%, #2d1b4e 100%);
+        }
+
+        /* App Container */
+        .app-container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: var(--light);
+            min-height: 100vh;
+            box-shadow: 0 0 40px rgba(0,0,0,0.1);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body.dark-mode .app-container {
+            background: var(--dark-bg);
+            color: white;
+        }
+
+        /* Screens */
+        .screen {
+            display: none;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 20px;
+            border-radius: 0 0 30px 30px;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg-light);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+
+        body.dark-mode .card {
+            background: var(--card-bg-dark);
+            color: white;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Buttons */
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(108,99,255,0.3);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        /* Form inputs */
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #E0E0E0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        body.dark-mode input,
+        body.dark-mode select,
+        body.dark-mode textarea {
+            background: #2C2C2C;
+            border-color: #444;
+            color: white;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Navigation Bar */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            max-width: 500px;
+            margin: 0 auto;
+            background: var(--card-bg-light);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+        body.dark-mode .bottom-nav {
+            background: var(--card-bg-dark);
+        }
+
+        .nav-item {
+            text-align: center;
+            padding: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 10px;
+        }
+
+        .nav-item:hover {
+            background: rgba(108,99,255,0.1);
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-icon {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .nav-label {
+            font-size: 12px;
+        }
+
+        /* Workout Card */
+        .workout-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #E0E0E0;
+            cursor: pointer;
+        }
+
+        body.dark-mode .workout-item {
+            border-bottom-color: #333;
+        }
+
+        .workout-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 24px;
+        }
+
+        .workout-info {
+            flex: 1;
+        }
+
+        .workout-title {
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .workout-stats {
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #E0E0E0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            transition: width 0.3s;
+        }
+
+        /* Exercise Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.9);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            max-width: 90%;
+            max-height: 80%;
+            overflow-y: auto;
+            padding: 20px;
+            position: relative;
+        }
+
+        body.dark-mode .modal-content {
+            background: var(--card-bg-dark);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 15px;
+            background: linear-gradient(135deg, rgba(108,99,255,0.1), rgba(108,99,255,0.05));
+            border-radius: 12px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        /* Toggle Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.3s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        /* Responsive */
+        @media (max-width: 500px) {
+            .screen {
+                padding: 15px;
+                padding-bottom: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container" id="appContainer">
+        <!-- Auth Screen -->
+        <div class="screen active" id="authScreen">
+            <div class="header" style="text-align: center;">
+                <h1>🏋️‍♂️ FitMind AI</h1>
+                <p>Your Intelligent Fitness Companion</p>
+                <div style="margin-top: 20px; display: flex; justify-content: center; gap: 10px;">
+                    <button class="btn" style="width: auto; padding: 10px 20px;" onclick="showLogin()">Login</button>
+                    <button class="btn btn-outline" style="width: auto; padding: 10px 20px;" onclick="showSignup()">Sign Up</button>
+                </div>
+            </div>
+            
+            <div style="padding: 20px;">
+                <div id="loginForm" style="display: none;">
+                    <h2>Welcome Back! 👋</h2>
+                    <div class="input-group">
+                        <label>Email</label>
+                        <input type="email" id="loginEmail" placeholder="Enter your email" value="demo@fitmind.com">
+                    </div>
+                    <div class="input-group">
+                        <label>Password</label>
+                        <input type="password" id="loginPassword" placeholder="Enter your password" value="demo123">
+                    </div>
+                    <button class="btn" onclick="handleLogin()">Login</button>
+                </div>
+                
+                <div id="signupForm" style="display: none;">
+                    <h2>Create Account ✨</h2>
+                    <div class="input-group">
+                        <label>Full Name</label>
+                        <input type="text" id="signupName" placeholder="Your name">
+                    </div>
+                    <div class="input-group">
+                        <label>Email</label>
+                        <input type="email" id="signupEmail" placeholder="Your email">
+                    </div>
+                    <div class="input-group">
+                        <label>Password</label>
+                        <input type="password" id="signupPassword" placeholder="Create password">
+                    </div>
+                    <div class="input-group">
+                        <label>Fitness Goal</label>
+                        <select id="signupGoal">
+                            <option value="weight loss">Weight Loss</option>
+                            <option value="muscle gain">Muscle Gain</option>
+                            <option value="general fitness">General Fitness</option>
+                            <option value="endurance">Endurance</option>
+                        </select>
+                    </div>
+                    <button class="btn" onclick="handleSignup()">Sign Up</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main App Screen -->
+        <div class="screen" id="mainScreen">
+            <div class="header">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h1 id="welcomeName">Welcome back!</h1>
+                        <p>Ready to crush your goals? 💪</p>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <div class="switch">
+                            <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode()">
+                            <span class="slider"></span>
+                        </div>
+                        <button class="btn" style="width: auto; padding: 8px 16px;" onclick="logout()">Logout</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Dashboard -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="todaySteps">8,234</div>
+                    <div>Steps Today</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="caloriesBurned">425</div>
+                    <div>Calories 🔥</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="workoutStreak">5</div>
+                    <div>Day Streak</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="weeklyProgress">78%</div>
+                    <div>Weekly Goal</div>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="card">
+                <h3>Today's Progress</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="dailyProgressFill" style="width: 65%"></div>
+                </div>
+                <p id="progressText">65% completed - Keep going! 🏃‍♂️</p>
+            </div>
+
+            <!-- AI Recommendation -->
+            <div class="card" style="background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white;">
+                <h3>🤖 AI Coach Says</h3>
+                <p id="aiRecommendation">Based on your progress, try increasing intensity today! Add 2 more reps to each set.</p>
+            </div>
+
+            <!-- Recommended Workouts -->
+            <h3>🔥 Recommended for You</h3>
+            <div id="workoutList"></div>
+
+            <!-- Quick Actions -->
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 15px;">
+                <button class="btn" style="background: var(--success);" onclick="startQuickWorkout()">⚡ Quick Workout</button>
+                <button class="btn" style="background: var(--warning);" onclick="showMealPlan()">🥗 Meal Plan</button>
+                <button class="btn" style="background: var(--secondary);" onclick="trackWater()">💧 Water +250ml</button>
+            </div>
+        </div>
+
+        <!-- Workout Detail Modal -->
+        <div class="modal" id="workoutModal">
+            <div class="modal-content">
+                <h2 id="modalTitle">Workout Details</h2>
+                <div id="modalExercises"></div>
+                <button class="btn" style="margin-top: 15px;" onclick="startWorkoutSession()">Start Workout 💪</button>
+                <button class="btn btn-outline" style="margin-top: 10px;" onclick="closeModal()">Close</button>
+            </div>
+        </div>
+
+        <!-- Meal Plan Modal -->
+        <div class="modal" id="mealModal">
+            <div class="modal-content">
+                <h2>Today's Meal Plan 🥗</h2>
+                <div id="mealPlanContent"></div>
+                <button class="btn" style="margin-top: 15px;" onclick="closeMealModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // App State
+        let currentUser = null;
+        let workouts = [];
+        let userProgress = {
+            steps: 8234,
+            calories: 425,
+            streak: 5,
+            weeklyGoal: 78,
+            waterIntake: 1500,
+            completedWorkouts: []
+        };
+
+        // Pre-built workouts (50+ exercises simplified)
+        const workoutLibrary = {
+            'Full Body HIIT': {
+                duration: '30 min',
+                difficulty: 'Intermediate',
+                calories: '350-400',
+                exercises: [
+                    { name: 'Jumping Jacks', duration: '45 sec', rest: '15 sec' },
+                    { name: 'Push-ups', duration: '45 sec', rest: '15 sec' },
+                    { name: 'Squats', duration: '45 sec', rest: '15 sec' },
+                    { name: 'Mountain Climbers', duration: '45 sec', rest: '15 sec' }
+                ]
+            },
+            'Strength Training': {
+                duration: '45 min',
+                difficulty: 'Advanced',
+                calories: '450-550',
+                exercises: [
+                    { name: 'Deadlifts', sets: '4x8', rest: '60 sec' },
+                    { name: 'Bench Press', sets: '4x10', rest: '60 sec' },
+                    { name: 'Pull-ups', sets: '3x8', rest: '45 sec' },
+                    { name: 'Leg Press', sets: '4x12', rest: '45 sec' }
+                ]
+            },
+            'Morning Yoga': {
+                duration: '20 min',
+                difficulty: 'Beginner',
+                calories: '150-200',
+                exercises: [
+                    { name: 'Sun Salutation', duration: '5 min' },
+                    { name: 'Downward Dog', duration: '3 min' },
+                    { name: 'Warrior Pose', duration: '3 min' },
+                    { name: 'Child\'s Pose', duration: '2 min' }
+                ]
+            },
+            'Cardio Blast': {
+                duration: '25 min',
+                difficulty: 'Intermediate',
+                calories: '300-350',
+                exercises: [
+                    { name: 'Running', duration: '10 min' },
+                    { name: 'Burpees', sets: '3x10', rest: '30 sec' },
+                    { name: 'High Knees', sets: '3x30 sec', rest: '20 sec' },
+                    { name: 'Cool Down', duration: '5 min' }
+                ]
+            },
+            'Core Crusher': {
+                duration: '15 min',
+                difficulty: 'Intermediate',
+                calories: '200-250',
+                exercises: [
+                    { name: 'Plank', duration: '60 sec' },
+                    { name: 'Russian Twists', sets: '3x20', rest: '20 sec' },
+                    { name: 'Leg Raises', sets: '3x15', rest: '20 sec' },
+                    { name: 'Bicycle Crunches', sets: '3x20', rest: '20 sec' }
+                ]
+            }
+        };
+
+        // AI recommendations based on user progress
+        function generateAIRecommendation() {
+            const recommendations = [
+                "Based on your progress, try increasing intensity today! Add 2 more reps to each set. 💪",
+                "You're doing great! Take a rest day tomorrow for optimal recovery. 🧘‍♂️",
+                "Your consistency is impressive! Consider adding a 5-min cooldown stretch. ✨",
+                "Hydration is key! You've had {water}ml today. Aim for 2500ml. 💧",
+                "Great job on your workouts! Try a new exercise to challenge different muscles. 🎯"
+            ];
+            let rec = recommendations[Math.floor(Math.random() * recommendations.length)];
+            rec = rec.replace('{water}', userProgress.waterIntake);
+            return rec;
+        }
+
+        // Render workouts
+        function renderWorkouts() {
+            const workoutList = document.getElementById('workoutList');
+            workoutList.innerHTML = '';
+            
+            Object.keys(workoutLibrary).forEach(name => {
+                const workout = workoutLibrary[name];
+                const workoutDiv = document.createElement('div');
+                workoutDiv.className = 'workout-item';
+                workoutDiv.onclick = () => showWorkoutDetails(name, workout);
+                workoutDiv.innerHTML = `
+                    <div class="workout-icon">💪</div>
+                    <div class="workout-info">
+                        <div class="workout-title">${name}</div>
+                        <div class="workout-stats">${workout.duration} • ${workout.difficulty} • ${workout.calories} cal</div>
+                    </div>
+                    <div>▶️</div>
+                `;
+                workoutList.appendChild(workoutDiv);
+            });
+        }
+
+        // Show workout details
+        function showWorkoutDetails(name, workout) {
+            document.getElementById('modalTitle').innerText = name;
+            const exercisesHtml = `
+                <h3>Exercises:</h3>
+                ${workout.exercises.map(ex => `
+                    <div style="padding: 10px; margin: 5px 0; background: rgba(108,99,255,0.1); border-radius: 8px;">
+                        <strong>${ex.name}</strong><br>
+                        ${ex.duration || ex.sets || ''} ${ex.rest ? `• Rest: ${ex.rest}` : ''}
+                    </div>
+                `).join('')}
+                <div style="margin-top: 15px; padding: 10px; background: rgba(46,204,113,0.1); border-radius: 8px;">
+                    <strong>🔥 Est. Calories Burned:</strong> ${workout.calories}
+                </div>
+            `;
+            document.getElementById('modalExercises').innerHTML = exercisesHtml;
+            document.getElementById('workoutModal').classList.add('active');
+            window.currentWorkout = { name, ...workout };
+        }
+
+        // Start workout session
+        function startWorkoutSession() {
+            if (window.currentWorkout) {
+                const calories = parseInt(window.currentWorkout.calories.split('-')[0]);
+                userProgress.calories += calories;
+                userProgress.steps += Math.floor(calories * 2);
+                userProgress.completedWorkouts.push({
+                    name: window.currentWorkout.name,
+                    date: new Date().toISOString(),
+                    calories: calories
+                });
+                updateProgress();
+                closeModal();
+                alert(`Great job! You completed ${window.currentWorkout.name}!\n🔥 ${calories} calories burned!\n💪 Keep up the amazing work!`);
+            }
+        }
+
+        // Quick workout
+        function startQuickWorkout() {
+            const quickWorkouts = ['10 Push-ups', '20 Squats', '30 sec Plank', '15 Lunges'];
+            alert(`Quick Workout:\n${quickWorkouts.join('\n')}\n\nComplete these exercises now! 💪`);
+            userProgress.calories += 100;
+            userProgress.steps += 500;
+            updateProgress();
+        }
+
+        // Show meal plan
+        function showMealPlan() {
+            const meals = [
+                { name: 'Breakfast', items: 'Protein Oatmeal with Berries', calories: 350 },
+                { name: 'Lunch', items: 'Grilled Chicken Salad with Avocado', calories: 450 },
+                { name: 'Snack', items: 'Greek Yogurt with Honey', calories: 200 },
+                { name: 'Dinner', items: 'Salmon with Quinoa and Broccoli', calories: 550 }
+            ];
+            
+            const content = `
+                ${meals.map(meal => `
+                    <div style="padding: 10px; margin: 10px 0; background: rgba(108,99,255,0.1); border-radius: 8px;">
+                        <strong>🍽️ ${meal.name}</strong><br>
+                        ${meal.items}<br>
+                        <small>🔥 ${meal.calories} calories</small>
+                    </div>
+                `).join('')}
+                <div style="margin-top: 15px; padding: 10px; background: rgba(46,204,113,0.1); border-radius: 8px;">
+                    <strong>Total: 1,550 calories</strong><br>
+                    <small>💡 AI Tip: Stay hydrated and eat your meals 2-3 hours before workout!</small>
+                </div>
+            `;
+            document.getElementById('mealPlanContent').innerHTML = content;
+            document.getElementById('mealModal').classList.add('active');
+        }
+
+        // Track water
+        function trackWater() {
+            userProgress.waterIntake += 250;
+            updateProgress();
+            alert(`💧 Water intake updated! Total today: ${userProgress.waterIntake}ml`);
+        }
+
+        // Update all progress displays
+        function updateProgress() {
+            document.getElementById('todaySteps').innerText = userProgress.steps.toLocaleString();
+            document.getElementById('caloriesBurned').innerText = userProgress.calories;
+            document.getElementById('workoutStreak').innerText = userProgress.streak;
+            
+            const weeklyPercentage = Math.min(100, Math.floor((userProgress.calories / 500) * 100));
+            document.getElementById('weeklyProgress').innerText = `${weeklyPercentage}%`;
+            document.getElementById('dailyProgressFill').style.width = `${weeklyPercentage}%`;
+            document.getElementById('progressText').innerHTML = `${weeklyPercentage}% completed - Keep going! 🏃‍♂️`;
+            document.getElementById('aiRecommendation').innerHTML = generateAIRecommendation();
+            
+            // Store progress
+            localStorage.setItem('userProgress', JSON.stringify(userProgress));
+        }
+
+        // Auth Functions
+        function showLogin() {
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('signupForm').style.display = 'none';
+        }
+
+        function showSignup() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('signupForm').style.display = 'block';
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (email && password) {
+                currentUser = { email, name: email.split('@')[0] };
+                localStorage.setItem('fitmind_user', JSON.stringify(currentUser));
+                showMainApp();
+            } else {
+                alert('Please enter email and password');
+            }
+        }
+
+        function handleSignup() {
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            const goal = document.getElementById('signupGoal').value;
+            
+            if (name && email && password) {
+                currentUser = { name, email, goal };
+                localStorage.setItem('fitmind_user', JSON.stringify(currentUser));
+                showMainApp();
+            } else {
+                alert('Please fill all fields');
+            }
+        }
+
+        function showMainApp() {
+            document.getElementById('authScreen').classList.remove('active');
+            document.getElementById('mainScreen').classList.add('active');
+            document.getElementById('welcomeName').innerHTML = `Welcome, ${currentUser.name || currentUser.email.split('@')[0]}!`;
+            renderWorkouts();
+            updateProgress();
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('fitmind_user');
+            document.getElementById('mainScreen').classList.remove('active');
+            document.getElementById('authScreen').classList.add('active');
+            document.getElementById('loginEmail').value = 'demo@fitmind.com';
+            document.getElementById('loginPassword').value = 'demo123';
+        }
+
+        function closeModal() {
+            document.getElementById('workoutModal').classList.remove('active');
+        }
+
+        function closeMealModal() {
+            document.getElementById('mealModal').classList.remove('active');
+        }
+
+        // Dark mode toggle
+        function toggleDarkMode() {
+            const isDark = document.getElementById('darkModeToggle').checked;
+            if (isDark) {
+                document.body.classList.add('dark-mode');
+                localStorage.setItem('darkMode', 'enabled');
+            } else {
+                document.body.classList.remove('dark-mode');
+                localStorage.setItem('darkMode', 'disabled');
+            }
+        }
+
+        // Load saved data
+        function loadSavedData() {
+            const savedUser = localStorage.getItem('fitmind_user');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showMainApp();
+            }
+            
+            const savedProgress = localStorage.getItem('userProgress');
+            if (savedProgress) {
+                userProgress = JSON.parse(savedProgress);
+            }
+            
+            const darkMode = localStorage.getItem('darkMode');
+            if (darkMode === 'enabled') {
+                document.getElementById('darkModeToggle').checked = true;
+                document.body.classList.add('dark-mode');
+            }
+        }
+
+        // Update stats periodically (simulate activity)
+        setInterval(() => {
+            if (currentUser) {
+                userProgress.steps += Math.floor(Math.random() * 50);
+                updateProgress();
+            }
+        }, 60000); // Update every minute
+
+        // Initialize
+        loadSavedData();
+        
+        // Show login by default
+        showLogin();
+    </script>
+</body>
+</html>
